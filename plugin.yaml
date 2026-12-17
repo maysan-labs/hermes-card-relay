@@ -1,0 +1,45 @@
+name: card-relay
+label: Card Relay
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+description: >
+  A kanban worker near its context limit finishes the step it is on, writes its handoff as one card
+  comment (<CODE>hdN · RELAY: Done / Open / Next step / Files+SHAs), and the card is re-queued for a
+  fresh session automatically. Loads only in kanban worker processes.
+author: P. K. Stewart (Deploy Axiom)
+license: MIT
+homepage: https://github.com/percyhendrux123-prog/hermes-card-relay
+tags: [kanban, handoff, context, sessions]
+requires_hermes: ">=1.0.0"
+platforms: [macos, linux]
+provides_hooks:
+  - pre_api_request
+  - post_api_request
+  - transform_tool_result
+config_schema:
+  enabled:
+    type: bool
+    default: true
+    label: On
+    description: Off = workers run as before (no relay instruction, no re-queue).
+  relay_fraction:
+    type: float
+    default: 0.6
+    label: Relay at context share
+    description: Share of the model's context window at which the worker is asked to hand off. Compression runs at 0.85.
+  max_input_tokens:
+    type: int
+    default: 150000
+    label: Fallback token limit
+    description: Used only when the context window is unknown. 0 = off.
+  max_hops:
+    type: int
+    default: 4
+    label: Relays per card
+    description: After this many relays the worker writes RELAY-CAP and blocks the card for a human.
+  nudge_every:
+    type: int
+    default: 4
+    label: Reminder every N tool results
+    description: Re-appends the instruction until the RELAY comment is posted.
